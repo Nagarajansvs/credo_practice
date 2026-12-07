@@ -240,7 +240,7 @@ function Login({ onLogin }) {
                       type="text"
                       size="lg"
                       value={name}
-                      placeholder="Admin / Demo"
+                      placeholder="admin / demo"
                       autoComplete="username"
                       autoFocus
                       onChange={(e) => {
