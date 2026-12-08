@@ -41,7 +41,7 @@ function Header({ user, onLogout }) {
     <Navbar expand="lg" className="modern-header" fixed="top">
       <Container className="header-container">
         <Navbar.Brand as="div" className="brand-shell">
-          <a href="/login" className="brand-logo" aria-label="Credo home">
+          <a href="/" className="brand-logo" aria-label="Credo home">
             <img
               src="https://www.credosystemz.com/wp-content/uploads/2024/02/cropped-cropped-cropped-logo-1.png"
               alt="Credo Systemz logo"
