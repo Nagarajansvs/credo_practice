@@ -70,7 +70,7 @@ function Login({ onLogin }) {
         encryptedPassword,
       });
 
-      setInfo(res.data.message); // "OTP anuppiyaachu: a***@gmail.com"
+      setInfo(res.data.message); // "OTP Sent to : nagarajansvs@gmail.com"
       setOtp("");
       setStep("otp");
     } catch (err) {
