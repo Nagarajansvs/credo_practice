@@ -12,7 +12,7 @@ import {
   constants,
 } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
-import { MongoClient } from "mongodb";
+import { MongoClient, ObjectId } from "mongodb";
 
 // .env file irundha padikkum (SMTP_USER, SMTP_PASS). Illana skip aagum.
 try {
@@ -468,6 +468,110 @@ async function start() {
         .sort({ _id: -1 })
         .toArray();
       res.json(products);
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ message: "Server error" });
+    }
+  });
+
+  // ---------- Products CRUD (login pannavangalukku mattum) ----------
+  const productsCol = db.collection("products");
+
+  // Body la irundhu clean product object (thappu irundha message return)
+  function readProduct(body) {
+    const name = str(body?.name);
+    const category = str(body?.category);
+    const image = str(body?.image);
+    const description = str(body?.description);
+    const price = Number(body?.price);
+
+    if (!name || name.length > 100) {
+      return { error: "Name venum (max 100 characters)" };
+    }
+    if (!Number.isFinite(price) || price < 0) {
+      return { error: "Price sariya illa" };
+    }
+    if (image && !/^https?:\/\//i.test(image)) {
+      return { error: "Image URL http:// or https:// la start aagnum" };
+    }
+    return {
+      data: {
+        name,
+        category: category || "General",
+        price,
+        image,
+        description,
+      },
+    };
+  }
+
+  // READ one
+  app.get("/api/products/:id", requireAuth, async (req, res) => {
+    try {
+      if (!ObjectId.isValid(req.params.id)) {
+        return res.status(400).json({ message: "Invalid id" });
+      }
+      const product = await productsCol.findOne({
+        _id: new ObjectId(req.params.id),
+      });
+      if (!product) return res.status(404).json({ message: "Product illa" });
+      res.json(product);
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ message: "Server error" });
+    }
+  });
+
+  // CREATE
+  app.post("/api/products", requireAuth, async (req, res) => {
+    try {
+      const { data, error } = readProduct(req.body);
+      if (error) return res.status(400).json({ message: error });
+
+      const doc = { ...data, createdAt: new Date() };
+      const result = await productsCol.insertOne(doc);
+      res.status(201).json({ ...doc, _id: result.insertedId });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ message: "Server error" });
+    }
+  });
+
+  // UPDATE
+  app.put("/api/products/:id", requireAuth, async (req, res) => {
+    try {
+      if (!ObjectId.isValid(req.params.id)) {
+        return res.status(400).json({ message: "Invalid id" });
+      }
+      const { data, error } = readProduct(req.body);
+      if (error) return res.status(400).json({ message: error });
+
+      const updated = await productsCol.findOneAndUpdate(
+        { _id: new ObjectId(req.params.id) },
+        { $set: { ...data, updatedAt: new Date() } },
+        { returnDocument: "after" },
+      );
+      if (!updated) return res.status(404).json({ message: "Product illa" });
+      res.json(updated);
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ message: "Server error" });
+    }
+  });
+
+  // DELETE
+  app.delete("/api/products/:id", requireAuth, async (req, res) => {
+    try {
+      if (!ObjectId.isValid(req.params.id)) {
+        return res.status(400).json({ message: "Invalid id" });
+      }
+      const result = await productsCol.deleteOne({
+        _id: new ObjectId(req.params.id),
+      });
+      if (result.deletedCount === 0) {
+        return res.status(404).json({ message: "Product illa" });
+      }
+      res.json({ message: "Product delete aagiduchu" });
     } catch (err) {
       console.error(err);
       res.status(500).json({ message: "Server error" });
