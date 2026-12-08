@@ -1,28 +1,51 @@
-import React, { useState } from "react";
-import { Container, Row, Col, Card, Button } from "react-bootstrap";
+import { useEffect, useState } from "react";
+import { Container, Row, Col, Card, Button, Spinner } from "react-bootstrap";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { products } from "../data/productsData";
 import { useCart } from "../../../context/CartContext";
+import { authApi } from "../ApiMethods/authApi";
 
 export default function ProductDetails() {
-  const { id } = useParams(); // URL la irundhu id edukkum (string-a varum)
+  const { id } = useParams(); // Mongo _id (string)
+  const navigate = useNavigate();
+  const { addToCart } = useCart();
 
-  const { addToCart } = useCart(); // Context la irundhu addToCart function
-  const [added, setAdded] = useState(false); // "Added" feedback kaata
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+  const [added, setAdded] = useState(false);
 
-  // id string, item.id number. So Number(id) nu maathanum
-  const product = products.find((item) => item.id === Number(id));
+  useEffect(() => {
+    const load = async () => {
+      setLoading(true);
+      setNotFound(false);
+      try {
+        const { data } = await authApi.get(`/products/${id}`);
+        setProduct({ ...data, id: data._id }); // cart ku "id" venum
+      } catch {
+        setNotFound(true);
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
+  }, [id]);
 
-  // Add to Cart click pannumbodhu
   const handleAddToCart = () => {
     addToCart(product);
     setAdded(true);
-    setTimeout(() => setAdded(false), 1500); // 1.5 sec kazhichu normal-a maarum
+    setTimeout(() => setAdded(false), 1500);
   };
-  const navigate = useNavigate();
+
+  if (loading) {
+    return (
+      <Container className="py-5 text-center">
+        <Spinner animation="border" />
+      </Container>
+    );
+  }
 
   // Wrong id kuduthaa
-  if (!product) {
+  if (notFound || !product) {
     return (
       <Container className="py-4">
         <Card className="p-3 text-center">
@@ -53,11 +76,13 @@ export default function ProductDetails() {
       <Card className="shadow-sm">
         <Row className="g-0">
           <Col md={5}>
-            <Card.Img
-              src={product.image}
-              alt={product.name}
-              className="h-100 object-fit-cover"
-            />
+            {product.image && (
+              <Card.Img
+                src={product.image}
+                alt={product.name}
+                className="h-100 object-fit-cover"
+              />
+            )}
           </Col>
           <Col md={7}>
             <Card.Body>
@@ -66,7 +91,6 @@ export default function ProductDetails() {
                 ₹{product.price}
               </Card.Subtitle>
               <Card.Text>{product.description}</Card.Text>
-              {/* <Button variant="success">Add to Cart</Button> */}
               <div className="d-flex gap-2">
                 <Button
                   variant={added ? "outline-success" : "success"}
