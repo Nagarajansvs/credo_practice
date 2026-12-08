@@ -16,7 +16,9 @@ import { encryptPassword } from "./ApiMethods/encryptPassword";
 import "../../Style/Login.css";
 
 // Live la Vercel env VITE_API_URL (Render URL + /api); local la localhost
-const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+// const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+const API =
+  import.meta.env.VITE_API_URL || "https://credo-practice.onrender.com/api";
 
 const features = [
   { icon: FaLock, text: "End-to-end encrypted password" },
