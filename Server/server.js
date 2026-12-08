@@ -328,7 +328,7 @@ async function start() {
       res.json({
         otpRequired: true,
         username: user.username,
-        message: `OTP anuppiyaachu: ${maskEmail(user.email)}`,
+        message: `OTP Send to : ${maskEmail(user.email)}`,
       });
     } catch (err) {
       console.error(err);
@@ -425,7 +425,7 @@ async function start() {
         return res.status(500).json({ message: "OTP anuppa mudiyala" });
       }
 
-      res.json({ message: `Pudhu OTP anuppiyaachu: ${maskEmail(user.email)}` });
+      res.json({ message: `New OTP Send to: ${maskEmail(user.email)}` });
     } catch (err) {
       console.error(err);
       res.status(500).json({ message: "Server error" });
