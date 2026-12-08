@@ -241,7 +241,8 @@ export default function Products() {
         <div className="text-center py-5">
           <Spinner animation="border" />
           <p className="text-muted mt-2 mb-0">
-            Loading... (server thoongi irundha 1 minute aagalaam)
+            Loading... (Wait for 2-3 seconds, if products not loading, check
+            console for error)
           </p>
         </div>
       ) : (
